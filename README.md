@@ -8,6 +8,17 @@ A free, open-source menu bar app for macOS 15+ that corrects your headphones' fr
 - **Private.** TrueOut has no networking code, no analytics and no accounts. Audio is processed in memory and never recorded or sent anywhere. Profiles and fonts are bundled inside the app. The only link (OPRA's page in the profile picker) opens in your browser, and only when you click it.
 - **Readable, open fonts.** The interface uses [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) and [Atkinson Hyperlegible Mono](https://github.com/googlefonts/atkinson-hyperlegible-next-mono) by the Braille Institute, designed so similar characters such as `1 l I` and `0 O` are easy to tell apart. They ship inside the app under the SIL Open Font License, and nothing is installed system-wide.
 
+## Install
+
+You need macOS 15 or later on an Apple Silicon Mac (M1 or newer).
+
+1. Download `TrueOut-<version>.zip` from [Releases](https://github.com/notmnky/TrueOut/releases/latest), unzip it, and move **TrueOut.app** to your **Applications** folder.
+2. Open TrueOut. Because it's a free app that isn't notarised by Apple (that needs a paid developer account), macOS says it can't verify the app. Click **Done**.
+3. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the TrueOut message. Confirm with your password. You only need to do this once.
+4. Click the TrueOut icon in the menu bar, pick your headphones' profile, and allow **system audio recording** when asked.
+
+If you prefer the Terminal, step 3 can be replaced with `xattr -dr com.apple.quarantine /Applications/TrueOut.app`. Each release lists the zip's SHA-256 checksum so you can check the download with `shasum -a 256 TrueOut-<version>.zip`. Or build it yourself from source, below.
+
 ## Build
 
 You need macOS 15 or later on Apple Silicon, and the Xcode command-line tools (`xcode-select --install`). No Xcode project is required.
@@ -61,8 +72,9 @@ python3 scripts/import_opra.py Resources/profiles.json /tmp/opra.jsonl
 
 The first step rebuilds the AutoEq part. AutoEq's results were last updated upstream on 2025-07-20, so it adds nothing new today. The second step merges oratory1990's hand-tuned presets from [OPRA](https://github.com/opra-project/OPRA), which is updated monthly. OPRA's own AutoEQ presets are skipped because they duplicate the first step, and running the import again replaces the earlier OPRA entries.
 
-## Known limits (v0.1.1)
+## Known limits (v0.2.0)
 
+- **A brief glitch when an app starts or stops playing.** While correction is on, Core Audio sometimes reports a short overload at the moment an app starts or stops playing, which can be heard as a tiny click at the start of a track. Steady playback is not affected. In testing it happened at 4 of 10 start/stop moments with TrueOut on and never with it off.
 - **Headphones and IEMs only.** Speaker and monitor profiles (Spinorama data, non-commercial licence) and room measurement with a mic come next.
 - **The tap is global.** An app that plays to a *different* device from the system output is also routed to the current output while correction is on.
 - **Apps with their own audio handling** (DAWs, some VoIP tools) may not like being tapped. Turn TrueOut off while you use them.

@@ -1,4 +1,4 @@
-# TrueOut v0.1.1 — end-to-end verification
+# TrueOut — end-to-end verification
 
 Run everything from the project folder:
 
@@ -191,7 +191,7 @@ bash scripts/verify.sh devices
 bash scripts/verify.sh other "MacBook Pro Speakers"
 ```
 
-Expected **with v0.1.x**: the voice comes out of the **headphones**, not the speakers, because
+Expected **in the current version**: the voice comes out of the **headphones**, not the speakers, because
 the tap is global (this is listed under Known limits in the README). Fixing it needs a tap scoped
 to the output device; see `CATapDescription.h` in the macOS SDK.
 

@@ -25,7 +25,8 @@ xcrun swiftc -O -swift-version 5 -parse-as-library -target "$TARGET" -sdk "$SDK"
   -o "$APP/Contents/MacOS/TrueOut"
 
 cp Info.plist "$APP/Contents/Info.plist"
-cp Resources/profiles.json Resources/AutoEq-LICENSE.txt "$APP/Contents/Resources/"
+cp Resources/profiles.json Resources/AutoEq-LICENSE.txt Resources/OPRA-LICENSE.txt Resources/opra-logo.png "$APP/Contents/Resources/"
+cp -R Resources/Fonts "$APP/Contents/Resources/"
 
 echo "› signing (ad-hoc)"
 codesign --force --sign - --timestamp=none "$APP"

@@ -2,6 +2,7 @@ import AppKit
 import CoreAudio
 import Foundation
 import ServiceManagement
+import SwiftUI
 
 final class AppState: ObservableObject {
     enum Screen { case main, picker }
@@ -49,6 +50,14 @@ final class AppState: ObservableObject {
     }
 
     init() {
+        // Log the font each style actually resolves to, so a silent system-font fallback shows up.
+        for family in [Theme.sansFamily, Theme.monoFamily] {
+            for (label, w) in [("regular", Font.Weight.regular), ("semibold", .semibold)] {
+                let f = Theme.nsFont(family, 12, w)
+                let axis = (f?.fontDescriptor.object(forKey: NSFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String)) as? [NSNumber: NSNumber])?[0x7767_6874]
+                trueOutLog.notice("font \(family, privacy: .public) \(label, privacy: .public): \(f.map { "\($0.fontName) wght=\(axis?.stringValue ?? "?")" } ?? "MISSING, using system font", privacy: .public)")
+            }
+        }
         let stored = UserDefaults.standard
         enabled = stored.object(forKey: Keys.enabled) as? Bool ?? true
         launchAtLogin = SMAppService.mainApp.status == .enabled

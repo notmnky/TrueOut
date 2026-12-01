@@ -238,6 +238,10 @@ struct Notice: View {
 // MARK: - Profile picker
 
 struct PickerPanel: View {
+    /// OPRA's attribution logo (black on transparent), drawn as a template so it follows the theme.
+    private static let opraLogo: NSImage? = Bundle.main.url(forResource: "opra-logo", withExtension: "png")
+        .flatMap { NSImage(contentsOf: $0) }
+
     @EnvironmentObject var state: AppState
     @ObservedObject var store: ProfileStore
     @ObservedObject var ui: PickerUI
@@ -250,7 +254,7 @@ struct PickerPanel: View {
             HStack {
                 TextAction("← back") { state.closePicker() }
                 Spacer()
-                Caps(store.loaded ? "\(store.profiles.count.formatted()) MEASUREMENTS" : "LOADING")
+                Caps(store.loaded ? "\(store.profiles.count.formatted()) PROFILES" : "LOADING")
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 11)
@@ -301,12 +305,34 @@ struct PickerPanel: View {
             .frame(height: 300)
 
             Hairline()
-            Text("Measurements from the AutoEq project (MIT): oratory1990, crinacle, Rtings, Innerfidelity and other reviewers.")
-                .font(Theme.sans(9.5))
-                .foregroundColor(Theme.faint)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 9)
+            VStack(alignment: .leading, spacing: 7) {
+                Text("Measurements from the AutoEq project (MIT): oratory1990, crinacle, Rtings, Innerfidelity and other reviewers.")
+                    .font(Theme.sans(9.5))
+                    .foregroundColor(Theme.faint)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .top, spacing: 8) {
+                    if let logo = Self.opraLogo {
+                        Image(nsImage: logo)
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 12)
+                            .foregroundColor(Theme.dim)
+                            .padding(.top, 1)
+                    }
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Presets marked “via OPRA” come from OPRA, an open, community-maintained directory of headphone EQ (CC BY-SA 4.0).")
+                            .font(Theme.sans(9.5))
+                            .foregroundColor(Theme.faint)
+                            .fixedSize(horizontal: false, vertical: true)
+                        TextAction("more info or contribute →") {
+                            NSWorkspace.shared.open(URL(string: "https://github.com/opra-project/OPRA")!)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
         }
         .onDisappear { state.pickerDisappeared() }
         .onAppear {

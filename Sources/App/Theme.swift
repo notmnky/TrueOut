@@ -13,11 +13,31 @@ enum Theme {
     static let signal  = Color(hex: 0xF2A541)
     static let fault   = Color(hex: 0xE5604D)
 
+    /// Open-source fonts (SIL OFL 1.1) bundled in Contents/Resources/Fonts and made visible
+    /// to this app only via ATSApplicationFontsPath in Info.plist. Nothing is downloaded.
+    static let sansFamily = "Atkinson Hyperlegible Next"
+    static let monoFamily = "Atkinson Hyperlegible Mono"
+
     static func mono(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight, design: .monospaced)
+        font(monoFamily, size, weight, fallback: .system(size: size, weight: weight, design: .monospaced))
     }
     static func sans(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight)
+        font(sansFamily, size, weight, fallback: .system(size: size, weight: weight))
+    }
+
+    /// SwiftUI's Font.custom(family).weight(...) silently falls back to the system font for
+    /// these variable fonts, so resolve them through AppKit and set the 'wght' axis directly.
+    static func nsFont(_ family: String, _ size: CGFloat, _ weight: Font.Weight = .regular) -> NSFont? {
+        let wght: CGFloat = weight == .semibold ? 600 : weight == .medium ? 500
+                          : weight == .bold ? 700 : 400
+        let variation = NSFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String)
+        let d = NSFontDescriptor(fontAttributes: [.family: family, variation: [0x7767_6874: wght]])
+        guard let f = NSFont(descriptor: d, size: size), f.familyName == family else { return nil }
+        return f
+    }
+
+    private static func font(_ family: String, _ size: CGFloat, _ weight: Font.Weight, fallback: Font) -> Font {
+        nsFont(family, size, weight).map { Font($0 as CTFont) } ?? fallback
     }
 
     static func dB(_ v: Double) -> String {

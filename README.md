@@ -1,10 +1,12 @@
 # TrueOut
 
-A free, open-source menu bar app for macOS 15+ that corrects your headphones' frequency response system-wide. It ships 8,850 measured correction profiles covering about 6,000 headphone and IEM models.
+A free, open-source menu bar app for macOS 15+ that corrects your headphones' frequency response system-wide. It ships 10,186 correction profiles covering more than 6,000 headphone and IEM models, including 1,336 hand-tuned presets by oratory1990.
 
 - **No driver, no kernel extension.** It uses Apple's Core Audio process-tap API. Quit the app and audio goes straight back to normal.
 - **Follows your output.** Pick a profile once per device. TrueOut re-applies it whenever that device becomes the output, and does nothing on outputs without a profile.
 - **Light.** The DSP core is about 150 lines of C that never blocks the audio thread: no allocation, and new settings are picked up with a non-blocking try-lock. The engine is fully torn down whenever there's nothing to correct, and the profile database is loaded only while you're browsing it.
+- **Private.** TrueOut has no networking code, no analytics and no accounts. Audio is processed in memory and never recorded or sent anywhere. Profiles and fonts are bundled inside the app. The only link (OPRA's page in the profile picker) opens in your browser, and only when you click it.
+- **Readable, open fonts.** The interface uses [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) and [Atkinson Hyperlegible Mono](https://github.com/googlefonts/atkinson-hyperlegible-next-mono) by the Braille Institute, designed so similar characters such as `1 l I` and `0 O` are easy to tell apart. They ship inside the app under the SIL Open Font License, and nothing is installed system-wide.
 
 ## Build
 
@@ -42,7 +44,9 @@ all apps' audio ─▶ global process tap (muted when tapped, excludes TrueOut)
 | `Sources/App/Profiles.swift` | Profile format, on-demand loading and search |
 | `Sources/App/EQ.swift` | RBJ cookbook coefficients and the curve shown in the graph |
 | `Sources/App/TrueOutApp.swift`, `Panels.swift`, `ResponseGraph.swift`, `Theme.swift` | Interface |
+| `Resources/Fonts/` | Atkinson Hyperlegible Next and Mono (variable fonts) and their licence, `OFL.txt` |
 | `scripts/build_profiles.py` | Rebuilds `Resources/profiles.json` from an AutoEq checkout |
+| `scripts/import_opra.py` | Merges oratory1990's presets from OPRA into `Resources/profiles.json` |
 | `scripts/verify.sh` | Helpers for `docs/VERIFY.md`: engine log, test tones, permission reset |
 
 ## Updating the profile database
@@ -51,9 +55,11 @@ all apps' audio ─▶ global process tap (muted when tapped, excludes TrueOut)
 git clone --depth 1 --filter=blob:none --sparse https://github.com/jaakkopasanen/AutoEq.git /tmp/AutoEq
 git -C /tmp/AutoEq sparse-checkout set --no-cone '/results/**/*ParametricEQ.txt'
 python3 scripts/build_profiles.py /tmp/AutoEq/results Resources/profiles.json
+curl -sSL -o /tmp/opra.jsonl https://opra.roonlabs.net/database_v1.jsonl
+python3 scripts/import_opra.py Resources/profiles.json /tmp/opra.jsonl
 ```
 
-The bundled database matches AutoEq's latest results (last updated upstream on 2025-07-20), so running this today adds nothing new.
+The first step rebuilds the AutoEq part. AutoEq's results were last updated upstream on 2025-07-20, so it adds nothing new today. The second step merges oratory1990's hand-tuned presets from [OPRA](https://github.com/opra-project/OPRA), which is updated monthly. OPRA's own AutoEQ presets are skipped because they duplicate the first step, and running the import again replaces the earlier OPRA entries.
 
 ## Known limits (v0.1.1)
 
@@ -65,8 +71,14 @@ The bundled database matches AutoEq's latest results (last updated upstream on 2
 ## Licence
 
 - **Code:** MIT. See [`LICENSE`](LICENSE).
-- **Profile data** (`Resources/profiles.json`): built from [AutoEq](https://github.com/jaakkopasanen/AutoEq), MIT. Its licence is bundled as [`Resources/AutoEq-LICENSE.txt`](Resources/AutoEq-LICENSE.txt). The underlying measurements remain the work of the reviewers credited below.
+- **Fonts** (`Resources/Fonts/`): Atkinson Hyperlegible Next and Mono, SIL Open Font License 1.1. See [`Resources/Fonts/OFL.txt`](Resources/Fonts/OFL.txt).
+- **Profile data** (`Resources/profiles.json`) has two parts:
+  - Profiles built from [AutoEq](https://github.com/jaakkopasanen/AutoEq): MIT, licence bundled as [`Resources/AutoEq-LICENSE.txt`](Resources/AutoEq-LICENSE.txt).
+  - Profiles whose id starts with `OPRA/` (shown as "via OPRA"), plus the OPRA logo: from [OPRA](https://github.com/opra-project/OPRA), CC BY-SA 4.0. See [`Resources/OPRA-LICENSE.txt`](Resources/OPRA-LICENSE.txt). Under the ShareAlike terms, these entries stay CC BY-SA 4.0 in any copy or adaptation.
+- The underlying measurements remain the work of the reviewers credited below.
 
 ## Credits
 
 Measurements and EQ fits come from [AutoEq](https://github.com/jaakkopasanen/AutoEq) by Jaakko Pasanen. The original measurements are by oratory1990, crinacle, Rtings, Innerfidelity, Super Review and other reviewers.
+
+The presets marked "via OPRA" are by [oratory1990](https://www.reddit.com/r/oratory1990/), distributed through [OPRA](https://github.com/opra-project/OPRA) (Open Profiles for Revealing Audio), an open, community-maintained directory of headphone EQ started by Roon Labs.

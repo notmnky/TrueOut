@@ -13,6 +13,7 @@
 	<key>LSMinimumSystemVersion</key><string>15.0</string>
 	<key>LSUIElement</key><true/>
 	<key>NSHighResolutionCapable</key><true/>
+	<key>ATSApplicationFontsPath</key><string>Fonts</string>
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>TrueOut routes system audio through a correction filter matched to your headphones. Audio is processed in real time and never recorded or sent anywhere.</string>
 </dict>

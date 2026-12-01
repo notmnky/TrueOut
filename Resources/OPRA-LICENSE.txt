@@ -1,0 +1,21 @@
+OPRA data in TrueOut
+====================
+
+Profiles whose id starts with "OPRA/" in profiles.json, and the OPRA logo
+(opra-logo.png), come from OPRA, Open Profiles for Revealing Audio:
+https://github.com/opra-project/OPRA
+
+OPRA is an open, community-maintained directory of product information and
+EQ compensation curves for headphones, started and maintained by Roon Labs.
+
+Presets: oratory1990 (https://www.reddit.com/r/oratory1990/)
+Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+         https://creativecommons.org/licenses/by-sa/4.0/legalcode.en
+
+Changes made: converted from OPRA's database_v1.jsonl to TrueOut's compact
+format by scripts/import_opra.py (filter parameters rounded; presets using
+filter types TrueOut doesn't support, or more than 16 bands, were left out).
+
+Under the ShareAlike terms, these OPRA-derived entries remain available under
+CC BY-SA 4.0. The rest of profiles.json comes from AutoEq under the MIT licence
+(see AutoEq-LICENSE.txt), and TrueOut's code is MIT (see LICENSE).

@@ -55,7 +55,7 @@ python3 scripts/build_profiles.py /tmp/AutoEq/results Resources/profiles.json
 
 The bundled database matches AutoEq's latest results (last updated upstream on 2025-07-20), so running this today adds nothing new.
 
-## Known limits (v0.1)
+## Known limits (v0.1.1)
 
 - **Headphones and IEMs only.** Speaker and monitor profiles (Spinorama data, non-commercial licence) and room measurement with a mic come next.
 - **The tap is global.** An app that plays to a *different* device from the system output is also routed to the current output while correction is on.

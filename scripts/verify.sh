@@ -61,7 +61,7 @@ PY
     sleep "$N"
     a1=$(cpu_time "$P"); c1=$(cpu_time "$C")
     awk -v a0="$a0" -v a1="$a1" -v c0="$c0" -v c1="$c1" -v n="$N" 'BEGIN {
-      printf "TrueOut      CPU %5.2f%%   (target < 1%%, % of one core)\n", (a1-a0)/n*100
+      printf "TrueOut      CPU %5.2f%%   (target < 1%%, %% of one core)\n", (a1-a0)/n*100
       printf "coreaudiod   CPU %5.2f%%   (compare with TrueOut OFF; the tap and drift compensation run here)\n", (c1-c0)/n*100 }'
     vmmap --summary "$P" 2>/dev/null | grep -m1 "Physical footprint:" | sed 's/^/TrueOut      /;s/$/   (= Activity Monitor "Memory"; target < 40 MB)/'
     ps -o rss= -p "$P" | awk '{ printf "TrueOut      RSS %.1f MB\n", $1/1024 }' ;;

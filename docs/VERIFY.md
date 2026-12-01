@@ -27,11 +27,11 @@ change easy to hear. `bass` is 60 Hz, which makes a bass-shelf profile obvious.
 ## 0. Build, and find the icon
 
 ```bash
-bash build.sh run
+./build.sh run
 ```
 
-If it fails to compile, paste the first error back to me. To get v0.1 back:
-`cp .backup-v0.1/*.swift Sources/App/ && cp .backup-v0.1/TODSP.* Sources/DSP/ && rm Sources/App/Permission.swift`
+If it fails to compile, [open an issue](https://github.com/notmnky/TrueOut/issues) with the first error.
+To discard local changes and return to the last commit: `git checkout -- .`
 
 **Icon hidden behind the notch.** Hold ⌘ and drag menu bar icons to make room, or turn off
 icons you don't need in System Settings → Menu Bar. You can also tighten the spacing for all
@@ -52,7 +52,7 @@ To undo it: `defaults -currentHost delete -globalDomain NSStatusItemSpacing; def
 **1a. First run, permission granted**
 
 ```bash
-pkill -x TrueOut; bash scripts/verify.sh permission; bash build.sh run
+pkill -x TrueOut; bash scripts/verify.sh permission; ./build.sh run
 bash scripts/verify.sh play pink
 ```
 
@@ -68,7 +68,7 @@ With wired or USB headphones as the output and a profile chosen:
 **1b. Permission denied**
 
 ```bash
-pkill -x TrueOut; bash scripts/verify.sh permission; bash build.sh run
+pkill -x TrueOut; bash scripts/verify.sh permission; ./build.sh run
 ```
 
 - [ ] Click Don't Allow. Audio keeps playing **uncorrected** (never silent). The panel shows the
@@ -124,7 +124,7 @@ MacBook speakers **without** one.
 - [ ] With correction on, you hear **music, not your own microphone**.
 - [ ] Open Audio MIDI Setup (`open -a "Audio MIDI Setup"`) and select the AirPods output. The
       format stays at **48,000 Hz, 2 ch**. If it drops to 24,000 or 16,000 Hz, or the sound turns
-      thin and call-like, the AirPods were pushed into call (HFP) mode. Report that together with the log line:
+      thin and call-like, the AirPods were pushed into call (HFP) mode. Please [open an issue](https://github.com/notmnky/TrueOut/issues) with the log line:
       it needs a different engine layout.
 - [ ] No `stream usage not set` error in the log.
 
@@ -192,12 +192,8 @@ bash scripts/verify.sh other "MacBook Pro Speakers"
 ```
 
 Expected **with v0.1.x**: the voice comes out of the **headphones**, not the speakers, because
-the tap is global (this is listed under Known limits in the README). If you want it fixed, paste
-the output of this command and I'll switch to a tap scoped to the output device:
-
-```bash
-grep -n "deviceUID\|stream\|initExcluding\|initStereo\|initMono\|initWith" "$(xcrun --show-sdk-path)/System/Library/Frameworks/CoreAudio.framework/Headers/CATapDescription.h"
-```
+the tap is global (this is listed under Known limits in the README). Fixing it needs a tap scoped
+to the output device; see `CATapDescription.h` in the macOS SDK.
 
 - [ ] Note what you heard and where.
 

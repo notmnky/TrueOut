@@ -1,0 +1,8 @@
+# Build output (regenerate with ./build.sh)
+build/
+
+# macOS
+.DS_Store
+
+# Pre-git manual snapshot of v0.1 sources (kept on disk, not tracked)
+.backup-v0.1/

@@ -1,26 +1,28 @@
 # TrueOut
 
-A menu bar app for macOS 15+ that corrects your headphones' frequency response system-wide, using measured profiles of 8,850 headphones and IEMs.
+A free, open-source menu bar app for macOS 15+ that corrects your headphones' frequency response system-wide. It ships 8,850 measured correction profiles covering about 6,000 headphone and IEM models.
 
 - **No driver, no kernel extension.** It uses Apple's Core Audio process-tap API. Quit the app and audio goes straight back to normal.
 - **Follows your output.** Pick a profile once per device. TrueOut re-applies it whenever that device becomes the output, and does nothing on outputs without a profile.
-- **Light.** The DSP is about 150 lines of C with no allocation or locks on the audio thread. The engine is fully torn down whenever there's nothing to correct, and the profile database is loaded only while you're browsing it.
+- **Light.** The DSP core is about 150 lines of C that never blocks the audio thread: no allocation, and new settings are picked up with a non-blocking try-lock. The engine is fully torn down whenever there's nothing to correct, and the profile database is loaded only while you're browsing it.
 
 ## Build
 
-You need the Xcode command-line tools (`xcode-select --install`) and macOS 15 or later on Apple Silicon.
+You need macOS 15 or later on Apple Silicon, and the Xcode command-line tools (`xcode-select --install`). No Xcode project is required.
 
 ```bash
+git clone https://github.com/notmnky/TrueOut.git
+cd TrueOut
 ./build.sh            # → build/TrueOut.app
 ./build.sh run        # build and launch
 ./build.sh install    # build, copy to /Applications, launch (needed for "Launch at login")
 ```
 
-On first use macOS asks for permission to record system audio. TrueOut needs it to route audio through the filter, and keeps the engine off (audio plays normally) until you allow it. To change it later, open **System Settings → Privacy & Security → Screen & System Audio Recording → System Audio Recording Only**. (The app has a shortcut to that pane.)
+On first use, macOS asks for permission to record system audio. TrueOut needs it to route audio through the filter, and keeps the engine off (audio plays normally) until you allow it. To change it later, open **System Settings → Privacy & Security → Screen & System Audio Recording → System Audio Recording Only**. The app has a shortcut to that pane.
+
+The build is ad-hoc signed, so macOS may ask for the permission again after each rebuild.
 
 To verify a build end to end, follow [`docs/VERIFY.md`](docs/VERIFY.md). `bash scripts/verify.sh log` streams the engine log.
-
-The build is ad-hoc signed, so macOS may ask for permission again after each rebuild.
 
 ## How it works
 
@@ -32,13 +34,16 @@ all apps' audio ─▶ global process tap (muted when tapped, excludes TrueOut)
 
 | File | Role |
 |---|---|
-| `Sources/DSP/TODSP.c` | Real-time core: biquad cascade, crossfaded A/B bypass, soft clipper, any channel layout |
+| `Sources/DSP/TODSP.c`, `TODSP.h` | Real-time core: biquad cascade, crossfaded A/B bypass, soft clipper, any channel layout |
 | `Sources/App/AudioEngine.swift` | Tap, aggregate device and render callback lifecycle |
 | `Sources/App/CoreAudioHelpers.swift` | Device queries and change listeners |
-| `Sources/App/AppState.swift` | Device→profile bindings and auto-switching |
+| `Sources/App/AppState.swift` | Device→profile bindings, auto-switching and launch at login |
+| `Sources/App/Permission.swift` | System audio recording permission and the engine log |
+| `Sources/App/Profiles.swift` | Profile format, on-demand loading and search |
 | `Sources/App/EQ.swift` | RBJ cookbook coefficients and the curve shown in the graph |
-| `Sources/App/Panels.swift`, `ResponseGraph.swift`, `Theme.swift` | Interface |
+| `Sources/App/TrueOutApp.swift`, `Panels.swift`, `ResponseGraph.swift`, `Theme.swift` | Interface |
 | `scripts/build_profiles.py` | Rebuilds `Resources/profiles.json` from an AutoEq checkout |
+| `scripts/verify.sh` | Helpers for `docs/VERIFY.md`: engine log, test tones, permission reset |
 
 ## Updating the profile database
 
@@ -48,6 +53,8 @@ git -C /tmp/AutoEq sparse-checkout set --no-cone '/results/**/*ParametricEQ.txt'
 python3 scripts/build_profiles.py /tmp/AutoEq/results Resources/profiles.json
 ```
 
+The bundled database matches AutoEq's latest results (last updated upstream on 2025-07-20), so running this today adds nothing new.
+
 ## Known limits (v0.1)
 
 - **Headphones and IEMs only.** Speaker and monitor profiles (Spinorama data, non-commercial licence) and room measurement with a mic come next.
@@ -55,6 +62,11 @@ python3 scripts/build_profiles.py /tmp/AutoEq/results Resources/profiles.json
 - **Apps with their own audio handling** (DAWs, some VoIP tools) may not like being tapped. Turn TrueOut off while you use them.
 - **AirPods and other DSP-heavy wireless headphones** are corrected only approximately, because their sound changes with mode (ANC, transparency, Adaptive EQ).
 
+## Licence
+
+- **Code:** MIT. See [`LICENSE`](LICENSE).
+- **Profile data** (`Resources/profiles.json`): built from [AutoEq](https://github.com/jaakkopasanen/AutoEq), MIT. Its licence is bundled as [`Resources/AutoEq-LICENSE.txt`](Resources/AutoEq-LICENSE.txt). The underlying measurements remain the work of the reviewers credited below.
+
 ## Credits
 
-Measurements and EQ fits come from [AutoEq](https://github.com/jaakkopasanen/AutoEq) by Jaakko Pasanen (MIT). The original measurements are by oratory1990, crinacle, Rtings, Innerfidelity and other reviewers. The licence is bundled as `Resources/AutoEq-LICENSE.txt`.
+Measurements and EQ fits come from [AutoEq](https://github.com/jaakkopasanen/AutoEq) by Jaakko Pasanen. The original measurements are by oratory1990, crinacle, Rtings, Innerfidelity, Super Review and other reviewers.
